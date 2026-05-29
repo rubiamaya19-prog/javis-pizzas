@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Javi's Pizzas - Premium Delivery & Chatbot</title>
+    <style>
+        :root {
+            --bg-color: #fcfbfa;
+            --primary-color: #e52323;
+            --primary-dark: #b81414;
+            --amber-logo: #ffb72b;
+            --secondary-color: #1b4332;
+            --accent-blue: #eef4ff;
+            --text-dark: #1a1a1a;
+            --card-bg: #ffffff;
+            --gray-light: #f4f4f6;
+            --gray-text: #71717a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #121214;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            position: relative;
+        }
+
+        /* TEXTURIZADO SUTIL CON LOGO DE PIZZA CASI TRANSPARENTE */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><text x='50%' y='50%' font-size='18' dominant-baseline='middle' text-anchor='middle'>🍕</text></svg>");
+            background-repeat: repeat;
+            opacity: 0.025;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 880px;
+            background: var(--bg-color);
+            border-radius: 40px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 10px solid #27272a;
+            z-index: 1;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(0,0,0,0.04);
+            z-index: 5;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .logo-emblem {
+            width: 55px;
+            height: 55px;
+            background: var(--amber-logo);
+            border: 3px solid white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15), inset 0 -3px 8px rgba(0,0,0,0.1);
+        }
+
+        .logo-emblem::before {
+            content: "🍕";
+            font-size: 1.8rem;
+            position: absolute;
+            bottom: 2px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+        }
+
+        .logo-emblem .banner-text {
+            position: absolute;
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1.5px solid white;
+            text-transform: uppercase;
+            transform: rotate(-10deg);
+            top: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+
+        .logo-text h1 span { color: var(--primary-color); }
+        .logo-text p { font-size: 0.72rem; color: var(--gray-text); font-weight: 600; }
+
+        .cart-icon-container {
+            position: relative;
+            cursor: pointer;
+            background: var(--gray-light);
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* NAVEGACIÓN PRINCIPAL */
+        .main-nav-tabs { display: flex; background: var(--card-bg); padding: 5px 15px; gap: 10px; }
+        .main-tab { flex: 1; text-align: center; padding: 10px; font-weight: 700; cursor: pointer; color: var(--gray-text); border-radius: 12px; font-size: 0.9rem; }
+        .main-tab.active { color: var(--primary-color); background: #fff1f0; }
+
+        /* PANTALLAS */
+        .screen { flex: 1; overflow-y: auto; padding: 20px; display: none; flex-direction: column; gap: 15px; position: relative; }
+        .screen.active { display: flex; }
+        .section-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 5px; }
+
+        /* BARRA DE SUB-CATEGORÍAS PREMIUM */
+        .sub-categories { 
+            display: flex; 
+            gap: 12px; 
+            overflow-x: auto; 
+            padding: 6px 4px 12px 4px;
+            scrollbar-width: none;
+        }
+        .sub-categories::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .sub-chip { 
+            background: var(--card-bg); 
+            padding: 10px 18px; 
+            border-radius: 50px; 
+            font-size: 0.85rem; 
+            font-weight: 700; 
+            white-space: nowrap; 
+            cursor: pointer; 
+            border: 1px solid rgba(0,0,0,0.06); 
+            color: var(--gray-text); 
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sub-chip .chip-icon {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+        .sub-chip:hover {
+            transform: translateY(-1px);
+            border-color: rgba(0,0,0,0.12);
+        }
+        .sub-chip.active { 
+            background: linear-gradient(135deg, var(--text-dark), #2d2d30); 
+            color: white; 
+            border-color: var(--text-dark);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            transform: scale(1.03);
+        }
+        .sub-chip.active .chip-icon {
+            transform: scale(1.2);
+        }
+
+        /* PRODUCTOS */
+        .pizza-grid { display: flex; flex-direction: column; gap: 15px; }
+        .pizza-card { background: var(--card-bg); border-radius: 24px; padding: 12px; display: flex; gap: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.02); align-items: center; cursor: pointer; border: 1px solid rgba(0,0,0,0.01); }
+        .food-img-wrapper { width: 90px; height: 90px; border-radius: 18px; overflow: hidden; background: #f4f4f6; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .food-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .pizza-info { flex: 1; min-width: 0; }
+        .pizza-info h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+        .pizza-info p { font-size: 0.78rem; color: var(--gray-text); line-height: 1.3; margin-bottom: 8px; }
+        .price { font-weight: 800; color: var(--text-dark); font-size: 1.05rem; }
+        .btn-add { background: var(--primary-color); color: white; border: none; padding: 6px 14px; border-radius: 12px; font-weight: 700; font-size: 0.75rem; cursor: pointer; }
+
+        /* CHECKOUT */
+        .delivery-toggle { display: flex; background: var(--gray-light); padding: 5px; border-radius: 16px; gap: 5px; }
+        .toggle-btn { flex: 1; text-align: center; padding: 10px; font-size: 0.85rem; font-weight: 700; border-radius: 12px; cursor: pointer; border: none; background: transparent; color: var(--gray-text); }
+        .toggle-btn.active { background: white; color: var(--text-dark); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        /* OPCIONES DE TIEMPO DE ENVÍO */
+        .shipping-speed-grid { display: flex; flex-direction: column; gap: 8px; }
+        .speed-option { background: white; border: 2px solid #e4e4e7; padding: 12px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
+        .speed-option.selected { border-color: var(--primary-color); background: #fff1f0; }
+        .speed-title { font-weight: 700; font-size: 0.88rem; color: var(--text-dark); }
+        .speed-desc { font-size: 0.75rem; color: var(--gray-text); }
+        .speed-price { font-weight: 800; font-size: 0.9rem; color: var(--text-dark); }
+
+        .address-box { background: var(--card-bg); padding: 15px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .address-box input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e4e4e7; font-size: 0.85rem; background: var(--gray-light); outline: none; }
+        
+        .payment-methods { display: flex; flex-direction: column; gap: 8px; }
+        .payment-option { display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid #e4e4e7; border-radius: 14px; cursor: pointer; font-size: 0.85rem; font-weight: 600; background: white; }
+        .payment-option.selected { border-color: var(--secondary-color); background: #f4f9f6; }
+        
+        .card-form { display: none; background: white; padding: 15px; border-radius: 16px; border: 1px solid #e4e4e7; flex-direction: column; gap: 10px; margin-top: 5px; }
+        .card-form input { padding: 10px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 0.8rem; outline: none; }
+
+        /* PROPINA */
+        .tip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0; }
+        .tip-btn { background: white; border: 2px solid #e4e4e7; padding: 14px 5px; border-radius: 16px; font-weight: bold; cursor: pointer; }
+        .tip-btn.selected { border-color: var(--primary-color); background: #fff1f0; color: var(--primary-color); }
+
+        /* MAPA URBANO */
+        .map-simulation { height: 160px; background: #e8ecef; border-radius: 24px; position: relative; overflow: hidden; border: 1px solid rgba(0,0,0,0.05); }
+        .map-street { position: absolute; background: #ffffff; }
+        .street-h1 { top: 40px; left: 0; width: 100%; height: 24px; }
+        .street-h2 { top: 110px; left: 0; width: 100%; height: 24px; }
+        .street-v1 { left: 100px; top: 0; width: 24px; height: 100%; }
+        .street-v2 { left: 280px; top: 0; width: 24px; height: 100%; }
+        
+        .map-route-line { position: absolute; border: 2px dashed #ff8484; z-index: 2; pointer-events: none; }
+        .route-segment-1 { top: 50px; left: 112px; width: 180px; height: 0; }
+        .route-segment-2 { top: 50px; left: 290px; width: 0; height: 70px; }
+
+        .marker-store { position: absolute; top: 32px; left: 98px; font-size: 1.6rem; z-index: 3; }
+        .marker-delivery { position: absolute; top: 38px; left: 100px; font-size: 1.5rem; z-index: 4; }
+        .marker-home { position: absolute; top: 102px; left: 278px; font-size: 1.6rem; z-index: 3; }
+
+        /* SEGUIMIENTO */
+        .status-tracker { display: flex; justify-content: space-between; background: var(--secondary-color); padding: 14px; border-radius: 18px; color: white; font-size: 0.75rem; text-align: center; }
+        .status-step { opacity: 0.4; flex: 1; }
+        .status-step.done { opacity: 1; font-weight: bold; }
+
+        /* CHAT REPARTIDOR */
+        .rider-chat-section { background: var(--card-bg); border-radius: 24px; border: 1px solid #e4e4e7; display: flex; flex-direction: column; height: 230px; overflow: hidden; }
+        .rider-chat-header { background: #fafafa; padding: 10px 15px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 10px; }
+        .rider-avatar { width: 32px; height: 32px; background: #e4e4e7; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; }
+        .rider-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #fcfbfa; }
+        .msg-rider { background: #e4e4e7; color: var(--text-dark); border-radius: 14px 14px 14px 4px; padding: 10px; font-size: 0.8rem; max-width: 85%; align-self: flex-start; }
+        .msg-user-real { background: var(--primary-color); color: white; border-radius: 14px 14px 4px 14px; padding: 10px; font-size: 0.8rem; max-width: 85%; align-self: flex-end; }
+        .rider-input-area { display: flex; border-top: 1px solid #e4e4e7; padding: 8px; background: white; }
+        .rider-input-area input { flex: 1; border: none; padding: 8px; outline: none; font-size: 0.85rem; }
+        .rider-input-area button { background: var(--secondary-color); color: white; border: none; padding: 8px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
+
+        /* BURBUJA FLOTANTE DEL CHATBOT */
+        .chatbot-bubble-trigger { 
+            position: absolute; 
+            bottom: 90px; 
+            right: 20px; 
+            width: 65px; 
+            height: 65px; 
+            background: #ffffff; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            font-size: 2.2rem; 
+            cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25); 
+            z-index: 50; 
+            border: 3px solid var(--primary-color); 
+            animation: floatPulse 2s infinite ease-in-out;
+        }
+        
+        @keyframes floatPulse {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.04); box-shadow: 0 15px 35px rgba(229,35,35,0.35); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        
+        .chatbot-popup-window { position: absolute; bottom: 160px; right: 20px; width: 330px; height: 390px; background: white; border-radius: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); border: 1px solid #e4e4e7; display: none; flex-direction: column; overflow: hidden; z-index: 50; }
+        .chatbot-popup-header { background: var(--text-dark); color: white; padding: 12px 15px; font-weight: bold; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .chatbot-popup-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
+        
+        .msg-bot { background: #ffffff; color: var(--text-dark); border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.4; max-width: 85%; align-self: flex-start; box-shadow: 0 2px 4px rgba(0,0,0,0.03); border: 1px solid #e4e4e7; }
+        .msg-user-sim { background: var(--accent-blue); color: #1e40af; border-radius: 14px 14px 4px 14px; padding: 8px 12px; font-size: 0.8rem; max-width: 85%; align-self: flex-end; font-weight: 500; }
+        .chat-options-area { display: flex; flex-direction: column; gap: 5px; width: 100%; margin-top: 5px; }
+        .chat-btn-opt { background: var(--text-dark); color: white; border: none; padding: 8px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-align: left; width: 100%; }
+        .chat-btn-opt:hover { background: var(--primary-color); }
+        .chat-sub-actions { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+        .chat-btn-sub { background: #e4e4e7; color: var(--text-dark); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+
+        /* SECCIÓN RECOGER EN TIENDA */
+        .pickup-info-box { background: white; padding: 30px 20px; border-radius: 28px; border: 1px solid #e4e4e7; text-align: center; display: none; flex-direction: column; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); }
+        .time-badge { background: #fff1f0; color: var(--primary-color); font-size: 2rem; font-weight: 900; padding: 15px; border-radius: 20px; border: 2px dashed var(--primary-color); display: inline-block; margin: 10px auto; width: fit-content; }
+
+        /* MODAL */
+        .modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 20; display: none; justify-content: flex-end; flex-direction: column; }
+        .modal-content { background: var(--card-bg); border-radius: 32px 32px 0 0; padding: 25px; max-height: 85%; overflow-y: auto; }
+        .ingredients-box { background: var(--gray-light); padding: 15px; border-radius: 16px; margin: 15px 0; font-size: 0.85rem; line-height: 1.4; color: #4b5563; }
+
+        /* BOTTOM NAV */
+        nav { background: var(--card-bg); padding: 12px; display: flex; justify-content: space-around; border-top: 1px solid rgba(0,0,0,0.04); z-index: 5; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.72rem; color: var(--gray-text); cursor: pointer; gap: 4px; font-weight: 600; }
+        .nav-item.active { color: var(--primary-color); font-weight: bold; }
+        .nav-item .nav-icon { font-size: 1.35rem; }
+
+        .action-btn { width: 100%; background: var(--primary-color); color: white; border: none; padding: 16px; border-radius: 18px; font-weight: bold; cursor: pointer; font-size: 1rem; text-align: center; box-shadow: 0 6px 15px rgba(229, 35, 35, 0.2); }
+        .offers-container { display: flex; flex-direction: column; gap: 15px; }
+        .promo-banner { background: linear-gradient(135deg, #1e1e24, #111115); color: white; padding: 20px; border-radius: 24px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header>
+            <div class="brand-logo" onclick="changeScreen('menu')">
+                <div class="logo-emblem"><div class="banner-text">Javi's</div></div>
+                <div class="logo-text">
+                    <h1>Javi's<span>Pizzas</span></h1>
+                    <p>Sabor Real & Caliente</p>
+                </div>
+            </div>
+            <div class="cart-icon-container" onclick="changeScreen('cart')">
+                <span>🛒 Bolsa</span>
+                <div class="cart-count" id="cart-badge">0</div>
+            </div>
+        </header>
+
+        <!-- MENU TABS -->
+        <div class="main-nav-tabs" id="main-tabs-menu">
+            <div class="main-tab active" id="tab-pizzas" onclick="switchMainMenu('Pizzas')">🍕 Nuestras Pizzas</div>
+            <div class="main-tab" id="tab-refrescos" onclick="switchMainMenu('Refrescos')">🥤 Bebidas Frías</div>
+        </div>
+
+        <!-- PANTALLA 1: MENU -->
+        <div id="screen-menu" class="screen active">
+            <!-- Subcategorías Dinámicas (Cambian según Pizzas o Bebidas) -->
+            <div class="sub-categories" id="menu-sub-bars"></div>
+            <div class="pizza-grid" id="products-container"></div>
+        </div>
+
+        <!-- PANTALLA 2: OFERTAS -->
+        <div id="screen-offers" class="screen">
+            <h2 class="section-title">Promociones Imperdibles</h2>
+            <div class="offers-container">
+                <div class="promo-banner">
+                    <h3 style="font-size:1.2rem; color:var(--amber-logo); font-weight:800; margin-bottom:5px;">🔥 Combo Pareja Javi's</h3>
+                    <p style="font-size: 0.85rem; color:#d4d4d8; margin-bottom:12px;">1 Pizza Pepperoni Tradicional + 2 Bebidas Frías medianas a elegir.</p>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.3rem; font-weight:800;">$199.00</span>
+                        <button class="btn-add" style="background:white; color:black;" onclick="addCombo(199, 'Combo Pareja Javi\'s')">Agregar</button>
+                    </div>
+                </div>
+                <div class="promo-banner" style="background: linear-gradient(135deg, #1b4332, #081c15);">
+                    <h3 style="font-size:1.2rem; color:#52b788; font-weight:800; margin-bottom:5px;">🎉 Jueves de Cuates (2x1)</h3>
+                    <p style="font-size: 0.85rem; color:#d4d4d8; margin-bottom:12px;">Pide una Pizza Pepperoni Tradicional y la segunda va completamente por nuestra cuenta.</p>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.3rem; font-weight:800;">$149.00</span>
+                        <button class="btn-add" style="background:white; color:black;" onclick="addCombo(149, 'Promoción 2x1 Pepperoni')">Agregar 2x1</button>
+                    </div>
+                </div>
+                <div class="promo-banner" style="background: linear-gradient(135deg, #450a0a, #180202);">
+                    <h3 style="font-size:1.2rem; color:#f87171; font-weight:800; margin-bottom:5px;">🍕 Mega Paquete Familiar</h3>
+                    <p style="font-size: 0.85rem; color:#d4d4d8; margin-bottom:12px;">2 Pizzas Familiares de Especialidad + 1 Porción grande de Papas + 1 Refresco de 2L.</p>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.3rem; font-weight:800;">$399.00</span>
+                        <button class="btn-add" style="background:white; color:black;" onclick="addCombo(399, 'Mega Paquete Familiar')">Agregar Paquete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: BUSCADOR CON RECOMENDACIONES -->
+        <div id="screen-search" class="screen">
+            <h2 class="section-title">Encuentra tu antojo</h2>
+            <input type="text" style="width:100%; padding:14px; border-radius:16px; border:1px solid #e4e4e7; margin-bottom: 5px;" id="search-input" placeholder="Busca ingredientes o nombres (ej. Queso)..." oninput="triggerSearch()">
+            
+            <h3 class="section-title" id="search-context-title" style="font-size:1.1rem; margin-top:10px; color: var(--gray-text);">⭐ Recomendadas por el Chef</h3>
+            <div class="pizza-grid" id="search-results"></div>
+        </div>
+
+        <!-- PANTALLA 4: CARRITO -->
+        <div id="screen-cart" class="screen">
+            <h2 class="section-title">Tu Pedido</h2>
+            <div id="cart-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            
+            <h2 class="section-title" style="margin-top:10px;">¿Cómo lo recibes?</h2>
+            <div class="delivery-toggle">
+                <button class="toggle-btn active" id="btn-delivery" onclick="setDeliveryMode('domicilio')">🛵 Enviar a Casa</button>
+                <button class="toggle-btn" id="btn-pickup" onclick="setDeliveryMode('recoger')">🏪 Recoger</button>
+            </div>
+
+            <!-- SECCIÓN CONDICIONAL DE DOMICILIO -->
+            <div id="address-section">
+                <h2 class="section-title">Dirección de Entrega</h2>
+                <div class="address-box" style="margin-bottom: 15px;">
+                    <input type="text" id="addr-street" placeholder="Calle, Número Exterior e Interior" value="Av. Siempre Viva 742">
+                </div>
+
+                <h2 class="section-title">Tipo de Envío</h2>
+                <div class="shipping-speed-grid">
+                    <div class="speed-option" id="speed-saving" onclick="selectShippingSpeed('saving')">
+                        <div>
+                            <p class="speed-title">🌱 Envío Ahorrador</p>
+                            <p class="speed-desc">Llega agrupado con otros pedidos cercanos.</p>
+                        </div>
+                        <span class="speed-price">$10.00</span>
+                    </div>
+                    <div class="speed-option selected" id="speed-normal" onclick="selectShippingSpeed('normal')">
+                        <div>
+                            <p class="speed-title">⚡ Envío Estándar</p>
+                            <p class="speed-desc">El flujo y velocidad tradicional de cocina.</p>
+                        </div>
+                        <span class="speed-price">$25.00</span>
+                    </div>
+                    <div class="speed-option" id="speed-express" onclick="selectShippingSpeed('express')">
+                        <div>
+                            <p class="speed-title">🔥 Prioritario (Tarda menos)</p>
+                            <p class="speed-desc">¡Tu repartidor va directo y sin escalas!</p>
+                        </div>
+                        <span class="speed-price">$45.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top:10px;">Forma de Pago</h2>
+            <div class="payment-methods">
+                <div class="payment-option selected" id="opt-cash" onclick="setPaymentMethod('Efectivo')">💵 <span>Efectivo contra entrega</span></div>
+                <div class="payment-option" id="opt-card" onclick="setPaymentMethod('Tarjeta')">💳 <span>Tarjeta de Crédito / Débito</span></div>
+            </div>
+
+            <div class="card-form" id="card-input-fields">
+                <input type="text" placeholder="Número de Tarjeta (4152 .... .... ....)" maxlength="16">
+                <div style="display:flex; gap:10px;">
+                    <input type="text" placeholder="MM/AA" style="flex:1;" maxlength="5">
+                    <input type="password" placeholder="CVV" style="flex:1;" maxlength="3">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="handleCartNextStep()">Continuar al Resumen</button>
+        </div>
+
+        <!-- PANTALLA 5: PROPINA -->
+        <div id="screen-tip" class="screen">
+            <h2 class="section-title" style="text-align:center;">¿Apoyas al repartidor?</h2>
+            <div class="tip-grid">
+                <button class="tip-btn" onclick="selectTip(0, this)">$0</button>
+                <button class="tip-btn selected" onclick="selectTip(15, this)">$15</button>
+                <button class="tip-btn" onclick="selectTip(25, this)">$25</button>
+            </div>
+            <div style="background: white; padding: 18px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.04);">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; color: var(--gray-text); margin-bottom: 5px;">
+                    <span>Subtotal Productos:</span>
+                    <span id="summary-subtotal">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; color: var(--gray-text); margin-bottom: 8px;">
+                    <span>Costo de Envío:</span>
+                    <span id="summary-shipping">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:900; border-top: 1px solid #f4f4f6; padding-top: 8px;">
+                    <span>Total Neto:</span>
+                    <span id="tip-screen-total" style="color: var(--secondary-color)">$0.00</span>
+                </div>
+            </div>
+            <button class="action-btn" onclick="confirmOrderWithTip()">Enviar Pedido a Cocina</button>
+        </div>
+
+        <!-- PANTALLA 6: RASTREO -->
+        <div id="screen-tracking" class="screen">
+            <div id="tracking-empty-state" style="text-align:center; padding-top:100px;">
+                <span style="font-size:4rem;">📋</span>
+                <h3>No hay pedidos activos</h3>
+                <button class="action-btn" style="margin-top:20px;" onclick="changeScreen('menu')">Ver el Menú</button>
+            </div>
+
+            <div id="tracking-active-content" style="display:none; flex-direction:column; gap:12px;">
+                
+                <div class="pickup-info-box" id="pickup-time-view">
+                    <span style="font-size: 3rem;">🏪</span>
+                    <h2 style="font-weight: 900; color: var(--text-dark);">¡Tu orden está en camino al horno!</h2>
+                    <p style="color: var(--gray-text); font-size: 0.9rem; line-height: 1.4;">Hemos recibido tu pedido con éxito. Puedes pasar por tu sucursal en un tiempo estimado de:</p>
+                    <div class="time-badge">15 a 20 Minutos</div>
+                    <p style="font-size: 0.8rem; font-weight: bold; color: var(--secondary-color);">Te esperamos en: Av. Principal #123</p>
+                </div>
+
+                <div id="delivery-tracking-view" style="display:none; flex-direction:column; gap:12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 class="section-title">Tu Orden en Tiempo Real</h2>
+                        <span id="live-time-badge" style="background: var(--text-dark); color: white; padding: 4px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: bold;">Estándar</span>
+                    </div>
+                    
+                    <div class="status-tracker">
+                        <div class="status-step done" id="step-recibido">📩 Recibido</div>
+                        <div class="status-step" id="step-preparado">👨‍🍳 Horno</div>
+                        <div class="status-step" id="step-camino">🛵 Ruta</div>
+                    </div>
+
+                    <div class="map-simulation" id="map-area">
+                        <div class="map-street street-h1"></div>
+                        <div class="map-street street-h2"></div>
+                        <div class="map-street street-v1"></div>
+                        <div class="map-street street-v2"></div>
+                        <div class="map-route-line route-segment-1"></div>
+                        <div class="map-route-line route-segment-2"></div>
+                        <div class="marker-store">🏪</div>
+                        <div class="marker-delivery" id="live-bike">🛵</div>
+                        <div class="marker-home">🏠</div>
+                    </div>
+
+                    <h3 class="section-title" style="font-size:1.1rem; margin-top:5px;">Chat con el Repartidor</h3>
+                    <div class="rider-chat-section">
+                        <div class="rider-chat-header">
+                            <div class="rider-avatar">👨‍🍳</div>
+                            <div>
+                                <strong style="font-size:0.85rem; display:block;">Carlos (Repartidor)</strong>
+                                <span style="font-size:0.7rem; color:var(--secondary-color);" id="rider-status-text">● En camino a tu ubicación</span>
+                            </div>
+                        </div>
+                        <div class="rider-messages" id="rider-chat-box">
+                            <div class="msg-rider" id="rider-initial-msg">¡Hola! Ya tengo tu pizza saliendo del horno. Voy en camino.</div>
+                        </div>
+                        <div class="rider-input-area">
+                            <input type="text" id="rider-input-text" placeholder="Escribe un mensaje a Carlos...">
+                            <button onclick="sendMsgToRider()">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BURBUJA FLOTANTE DEL CHATBOT -->
+        <div class="chatbot-bubble-trigger" id="bot-bubble" onclick="toggleChatbotWindow()">👨‍🍳</div>
+        
+        <div class="chatbot-popup-window" id="bot-popup">
+            <div class="chatbot-popup-header">
+                <span>Chef Asistente Javi's 🍕</span>
+                <span style="cursor:pointer; font-size:1.1rem;" onclick="toggleChatbotWindow()">✕</span>
+            </div>
+            <div class="chatbot-popup-messages" id="chatbot-box"></div>
+        </div>
+
+        <!-- MODAL DETALLES -->
+        <div class="modal" id="details-modal" onclick="this.style.display='none'">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <h2 id="m-title" style="font-weight:900;">Pizza</h2>
+                <h3 class="price" id="m-price" style="color:var(--primary-color)">$0.00</h3>
+                <div class="ingredients-box" id="m-ingredients"></div>
+                <button id="m-btn" class="action-btn">Añadir a la Bolsa</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav>
+            <div class="nav-item active" id="n-menu" onclick="changeScreen('menu')"><span class="nav-icon">🍕</span><p>Menú</p></div>
+            <div class="nav-item" id="n-offers" onclick="changeScreen('offers')"><span class="nav-icon">🏷️</span><p>Ofertas</p></div>
+            <div class="nav-item" id="n-search" onclick="changeScreen('search')"><span class="nav-icon">🔍</span><p>Buscar</p></div>
+            <div class="nav-item" id="n-tracking" onclick="changeScreen('tracking')"><span class="nav-icon">📍</span><p>Rastreo</p></div>
+        </nav>
+    </div>
+
+    <script>
+        // BASE DE DATOS EXTENDIDA CON CATEGORÍAS Y MÁS VARIEDAD DE BEBIDAS
+        const database = {
+            // Pizzas
+            "Clásicas": [
+                { id: 1, name: "Pepperoni Tradicional", price: 149, img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=300&auto=format&fit=crop&q=80", ing: "Salsa de tomate pomodoro italiano, queso mozzarella premium fundido y abundantes rodajas de pepperoni." },
+                { id: 2, name: "Queso Margherita", price: 139, img: "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=300&auto=format&fit=crop&q=80", ing: "Salsa de tomate natural, rodajas de mozzarella fresca, albahaca orgánica y un toque de aceite de oliva." },
+                { id: 3, name: "Jamón Clásica", price: 145, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&auto=format&fit=crop&q=80", ing: "Salsa pomodoro tradicional de la casa, finas lascas de jamón York seleccionado y extra queso mozzarella." },
+                { id: 4, name: "Hawaiana Tropical", price: 155, img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&auto=format&fit=crop&q=80", ing: "La polémica y deliciosa combinación de jamón jugoso, piña dulce caramelizada en el horno y mozzarella fresca." }
+            ],
+            "Veganas": [
+                { id: 5, name: "Vegana Margherita", price: 159, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop&q=80", ing: "Queso vegano artesanal a base de aceite de coco, salsa pomodoro italiana y hojas de albahaca fresca." },
+                { id: 6, name: "Huerto Verde Vegano", price: 169, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=300&auto=format&fit=crop&q=80", ing: "Cama de salsa natural con pimientos verdes crudos, cebolla morada, champiñones frescos y aceitunas negras." },
+                { id: 7, name: "Suprema No-Meat", price: 179, img: "https://images.unsplash.com/photo-1620174645265-05820da4fe20?w=300&auto=format&fit=crop&q=80", ing: "Queso vegano, proteína vegetal sazonada estilo carne de res, champiñones crujientes y maíz tierno." }
+            ],
+            "Personalizadas": [
+                { id: 8, name: "Borde de Queso Extremo", price: 175, img: "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=300&auto=format&fit=crop&q=80", ing: "Masa clásica estirada a mano con la orilla completamente rellena y desbordante de queso mozzarella fundido." },
+                { id: 9, name: "Carnívora Javi's Especial", price: 189, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=300&auto=format&fit=crop&q=80", ing: "Para los amantes reales de la carne: Pepperoni premium, tocino ahumado crujiente, chorizo local y jamón." },
+                { id: 10, name: "BBQ Chicken Crispy", price: 185, img: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=300&auto=format&fit=crop&q=80", ing: "Pechuga de pollo deshebrada, salsa BBQ dulce y ahumada, cebolla caramelizada y queso gouda." },
+                { id: 11, name: "Cuatro Quesos de la Casa", price: 179, img: "https://images.unsplash.com/photo-1544982503-9f984c14501a?w=300&auto=format&fit=crop&q=80", ing: "Una rica mezcla gourmet de Queso Mozzarella, Parmesano rallado, Provolone ahumado y toques de queso Azul." }
+            ],
+            // Bebidas Frías divididas en Subcategorías
+            "Soda": [
+                { id: 12, name: "Coca-Cola Original", price: 35, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300&auto=format&fit=crop&q=80", ing: "Refresco de sabor original premium bien frío de 600ml." },
+                { id: 13, name: "Sprite Limón-Lima", price: 33, img: "https://images.unsplash.com/photo-1625772290748-160b633295cb?w=300&auto=format&fit=crop&q=80", ing: "Refresco sabor lima-limón burbujeante y refrescante de 600ml." },
+                { id: 14, name: "Dr Pepper Tradicional", price: 36, img: "https://images.unsplash.com/photo-1531384370597-8590413be50a?w=300&auto=format&fit=crop&q=80", ing: "La receta única de 23 sabores icónicos en lata fría." }
+            ],
+            "Tés": [
+                { id: 15, name: "Té Negro Helado Limón", price: 38, img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&auto=format&fit=crop&q=80", ing: "Té negro natural preparado en casa con hojas selectas y un toque cítrico refrescante." },
+                { id: 16, name: "Té Verde con Menta", price: 38, img: "https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=300&auto=format&fit=crop&q=80", ing: "Infusión fría de té verde orgánico macerada con hojas de menta fresca y endulzada ligeramente." }
+            ],
+            "Especiales": [
+                { id: 17, name: "Limonada Mineral Hierbabuena", price: 45, img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=300&auto=format&fit=crop&q=80", ing: "Jugo de limón real exprimido al momento, agua mineral premium, rodajas cítricas y hojas frescas de hierbabuena." }
+            ]
+        };
+
+        const recommendedPizzas = [
+            { id: 9, name: "Carnívora Javi's Especial", price: 189, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=300&auto=format&fit=crop&q=80", ing: "¡La más pedida! Pepperoni, tocino ahumado, chorizo local y jamón." },
+            { id: 11, name: "Cuatro Quesos de la Casa", price: 179, img: "https://images.unsplash.com/photo-1544982503-9f984c14501a?w=300&auto=format&fit=crop&q=80", ing: "Una rica mezcla gourmet de Mozzarella, Parmesano, Provolone y Queso Azul." }
+        ];
+
+        let cart = [];
+        let currentMenuTab = "Pizzas"; 
+        let currentSubCategory = "Clásicas"; // Controla el filtro de los chips activos
+        
+        let deliveryMode = "domicilio"; 
+        let currentShippingSpeed = "normal"; 
+        let shippingCosts = { saving: 10, normal: 25, express: 45 };
+        let shippingTimes = { saving: "🌱 Ahorrador (45-60 min)", normal: "⚡ Estándar (30-40 min)", express: "🔥 Prioritario (15-20 min)" };
+        let shippingSpeedsMs = { saving: 150, normal: 80, express: 35 }; 
+
+        let selectedTipAmount = 15;
+        let activeOrder = false;
+        let bikeInterval = null;
+        let activePaymentMethod = "Efectivo";
+
+        // Renderiza la barra superior de subcategorías (Chips) dinámicamente según la pestaña actual
+        function renderSubCategoriesBar() {
+            const barContainer = document.getElementById('menu-sub-bars');
+            barContainer.innerHTML = '';
+
+            let chipsData = [];
+            if (currentMenuTab === "Pizzas") {
+                chipsData = [
+                    { key: "Clásicas", label: "Clásicas", icon: "🍅" },
+                    { key: "Veganas", label: "Veganas", icon: "🌱" },
+                    { key: "Personalizadas", label: "Especiales", icon: "✨" }
+                ];
+            } else {
+                chipsData = [
+                    { key: "Soda", label: "Soda", icon: "🥤" },
+                    { key: "Tés", label: "Tés Helados", icon: "🍃" },
+                    { key: "Especiales", label: "Artesanales", icon: "🍋" }
+                ];
+            }
+
+            chipsData.forEach((chip, index) => {
+                const chipEl = document.createElement('div');
+                // Si cambiamos de pestaña grande, forzamos que el primer chip de la lista sea el activo por defecto
+                if (index === 0) currentSubCategory = chip.key;
+
+                chipEl.className = `sub-chip ${currentSubCategory === chip.key ? 'active' : ''}`;
+                chipEl.onclick = function() {
+                    document.querySelectorAll('.sub-chip').forEach(c => c.classList.remove('active'));
+                    chipEl.classList.add('active');
+                    currentSubCategory = chip.key;
+                    renderMenu();
+                };
+                chipEl.innerHTML = `<span class="chip-icon">${chip.icon}</span> ${chip.label}`;
+                barContainer.appendChild(chipEl);
+            });
+        }
+
+        // Renderiza los productos basados en la subcategoría seleccionada
+        function renderMenu() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            
+            let targetArray = database[currentSubCategory] || [];
+
+            targetArray.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'pizza-card';
+                card.onclick = () => openDetails(item);
+                card.innerHTML = `
+                    <div class="food-img-wrapper"><img src="${item.img}" alt="${item.name}"></div>
+                    <div class="pizza-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.ing}</p>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                            <span class="price">$${item.price}.00</span>
+                            <button class="btn-add" onclick="event.stopPropagation(); addToCart('${item.name}', ${item.price})">Agregar</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function switchMainMenu(tab) {
+            currentMenuTab = tab;
+            document.getElementById('tab-pizzas').classList.toggle('active', tab === 'Pizzas');
+            document.getElementById('tab-refrescos').classList.toggle('active', tab === 'Refrescos');
+            
+            // Reconstruye los subchips correspondientes y actualiza la cuadrícula
+            renderSubCategoriesBar();
+            renderMenu();
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            document.getElementById('cart-badge').innerText = cart.length;
+        }
+
+        function addCombo(price, name) {
+            addToCart(name, price);
+            alert("¡Combo añadido a la bolsa!");
+        }
+
+        function setDeliveryMode(mode) {
+            deliveryMode = mode;
+            document.getElementById('btn-delivery').classList.toggle('active', mode === 'domicilio');
+            document.getElementById('btn-pickup').classList.toggle('active', mode === 'recoger');
+            document.getElementById('address-section').style.display = (mode === 'domicilio') ? 'block' : 'none';
+        }
+
+        function selectShippingSpeed(speed) {
+            currentShippingSpeed = speed;
+            document.querySelectorAll('.speed-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`speed-${speed}`).classList.add('selected');
+        }
+
+        function setPaymentMethod(method) {
+            activePaymentMethod = method;
+            document.getElementById('opt-cash').classList.toggle('selected', method === 'Efectivo');
+            document.getElementById('opt-card').classList.toggle('selected', method === 'Tarjeta');
+            document.getElementById('card-input-fields').style.display = (method === 'Tarjeta') ? 'flex' : 'none';
+        }
+
+        function buildCartView() {
+            const container = document.getElementById('cart-list');
+            if (cart.length === 0) {
+                container.innerHTML = `<p style="color:var(--gray-text); text-align:center; padding:20px;">Tu bolsa está vacía.</p>`;
+                return;
+            }
+            let html = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                html += `
+                    <div style="display:flex; justify-content:space-between; background:white; padding:12px; border-radius:16px;">
+                        <div><h4>${item.name}</h4><span class="price" style="color:var(--primary-color)">$${item.price}.00</span></div>
+                        <button style="background:none; border:none; font-size:1rem; cursor:pointer;" onclick="cart.splice(${index},1); buildCartView(); document.getElementById('cart-badge').innerText = cart.length;">✕</button>
+                    </div>`;
+                total += item.price;
+            });
+            html += `<h3 style="text-align:right; font-size:1rem;">Subtotal: $${total}.00</h3>`;
+            container.innerHTML = html;
+        }
+
+        function handleCartNextStep() {
+            if (cart.length === 0) return alert("Añade productos primero.");
+            if (deliveryMode === 'domicilio') {
+                let subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+                let shippingCost = shippingCosts[currentShippingSpeed];
+                
+                document.getElementById('summary-subtotal').innerText = `$${subtotal}.00`;
+                document.getElementById('summary-shipping').innerText = `$${shippingCost}.00`;
+                document.getElementById('tip-screen-total').innerText = `$${subtotal + shippingCost + selectedTipAmount}.00`;
+                
+                changeScreen('tip');
+            } else {
+                activeOrder = true;
+                changeScreen('tracking');
+                displayTrackingContent();
+            }
+        }
+
+        function selectTip(amount, element) {
+            selectedTipAmount = amount;
+            document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            let subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            let shippingCost = shippingCosts[currentShippingSpeed];
+            document.getElementById('tip-screen-total').innerText = `$${subtotal + shippingCost + selectedTipAmount}.00`;
+        }
+
+        function confirmOrderWithTip() {
+            activeOrder = true;
+            changeScreen('tracking');
+            displayTrackingContent();
+            startAdvancedBikeAnimation();
+        }
+
+        function displayTrackingContent() {
+            document.getElementById('tracking-empty-state').style.display = 'none';
+            document.getElementById('tracking-active-content').style.display = 'flex';
+            
+            if (deliveryMode === 'recoger') {
+                document.getElementById('pickup-time-view').style.display = 'flex';
+                document.getElementById('delivery-tracking-view').style.display = 'none';
+            } else {
+                document.getElementById('pickup-time-view').style.display = 'none';
+                document.getElementById('delivery-tracking-view').style.display = 'flex';
+                
+                document.getElementById('live-time-badge').innerText = shippingTimes[currentShippingSpeed];
+                
+                const initialMsgElement = document.getElementById('rider-initial-msg');
+                const statusTextElement = document.getElementById('rider-status-text');
+                
+                if (currentShippingSpeed === 'express') {
+                    initialMsgElement.innerText = "🚀 ¡Hola! Llevas pedido prioritario. Tu pizza va directo saliendo del horno sin escalas.";
+                    statusTextElement.innerText = "● ¡Volando a tu ubicación!";
+                } else if (currentShippingSpeed === 'saving') {
+                    initialMsgElement.innerText = "🌱 ¡Hola! Voy en ruta ahorradora repartiendo un par de pedidos antes. Agradezco tu paciencia.";
+                    statusTextElement.innerText = "● Repartiendo pedidos cercanos";
+                } else {
+                    initialMsgElement.innerText = "¡Hola! Ya tengo tu pizza saliendo del horno. Voy en camino estándar.";
+                    statusTextElement.innerText = "● En camino a tu ubicación";
+                }
+            }
+        }
+
+        function startAdvancedBikeAnimation() {
+            const bike = document.getElementById('live-bike');
+            if (bikeInterval) clearInterval(bikeInterval);
+
+            let currentX = 100;
+            let currentY = 38;
+            let phase = 1;
+
+            bike.style.left = `${currentX}px`;
+            bike.style.top = `${currentY}px`;
+
+            let animationSpeed = shippingSpeedsMs[currentShippingSpeed];
+
+            bikeInterval = setInterval(() => {
+                if (phase === 1) {
+                    currentX += 2;
+                    bike.style.left = `${currentX}px`;
+                    if (currentX >= 280) phase = 2;
+                } else if (phase === 2) {
+                    currentY += 2;
+                    bike.style.top = `${currentY}px`;
+                    if (currentY >= 102) {
+                        clearInterval(bikeInterval);
+                        document.getElementById('step-camino').classList.add('done');
+                    }
+                }
+            }, animationSpeed);
+        }
+
+        function sendMsgToRider() {
+            const input = document.getElementById('rider-input-text');
+            const box = document.getElementById('rider-chat-box');
+            if (!input.value.trim()) return;
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'msg-user-real';
+            userMsg.innerText = input.value;
+            box.appendChild(userMsg);
+            
+            const txt = input.value.toLowerCase();
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'msg-rider';
+                if(txt.includes('gracias') || txt.includes('ok')) {
+                    reply.innerText = "¡De nada! Llego lo más rápido posible.";
+                } else {
+                    reply.innerText = "Entendido, gracias por el aviso. Sigo avanzando.";
+                }
+                box.appendChild(reply);
+                box.scrollTop = box.scrollHeight;
+            }, 1500);
+        }
+
+        /* CHATBOT */
+        const chatbotBox = document.getElementById('chatbot-box');
+        let botInitialized = false;
+
+        function toggleChatbotWindow() {
+            const win = document.getElementById('bot-popup');
+            if (win.style.display === 'flex') {
+                win.style.display = 'none';
+            } else {
+                win.style.display = 'flex';
+                if (!botInitialized) {
+                    initChatbot();
+                    botInitialized = true;
+                }
+            }
+        }
+
+        function initChatbot() {
+            chatbotBox.innerHTML = '';
+            appendBotMessage("👋 ¡Hola! Bienvenido al asistente inteligente de **Javi's Pizzas**. ¿En qué puedo ayudarte hoy? Por favor selecciona una opción:");
+            appendMainMenuOptions();
+        }
+
+        function appendBotMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'msg-bot';
+            msg.innerHTML = text;
+            chatbotBox.appendChild(msg);
+            chatbotBox.scrollTop = chatbotBox.scrollHeight;
+        }
+
+        function appendUserSimulation(text) {
+            const msg = document.createElement('div');
+            msg.className = 'msg-user-sim';
+            msg.innerText = text;
+            chatbotBox.appendChild(msg);
+            chatbotBox.scrollTop = chatbotBox.scrollHeight;
+        }
+
+        function appendMainMenuOptions() {
+            const area = document.createElement('div');
+            area.className = 'chat-options-area';
+            area.innerHTML = `
+                <button class="chat-btn-opt" onclick="selectMenuOption(1, '🍕 Ver Especialidades')">🍕 Ver Especialidades</button>
+                <button class="chat-btn-opt" onclick="selectMenuOption(2, '💰 Precios y Tamaños')">💰 Precios y Tamaños</button>
+                <button class="chat-btn-opt" onclick="selectMenuOption(3, '🛵 ¿Cómo pedir a domicilio? / Zonas')">🛵 ¿Cómo pedir a domicilio? / Zonas</button>
+                <button class="chat-btn-opt" onclick="selectMenuOption(4, '🕒 Horarios y Ubicación')">🕒 Horarios y Ubicación</button>
+            `;
+            chatbotBox.appendChild(area);
+            chatbotBox.scrollTop = chatbotBox.scrollHeight;
+        }
+
+        function clearLastOptions() {
+            const options = chatbotBox.querySelectorAll('.chat-options-area, .chat-sub-actions');
+            options.forEach(el => el.remove());
+        }
+
+        function selectMenuOption(optionId, label) {
+            clearLastOptions();
+            appendUserSimulation(label);
+
+            setTimeout(() => {
+                if (optionId === 1) {
+                    appendBotMessage("Estas son nuestras pizzas favoritas de la casa:<br>1. **Pepperoni Especial**.<br>2. **Mexicana**.<br>3. **Cuatro Quesos**.<br><br>¿Te gustaría ordenar alguna o prefieres ver los precios?");
+                    const subActions = document.createElement('div');
+                    subActions.className = 'chat-sub-actions';
+                    subActions.innerHTML = `
+                        <button class="chat-btn-sub" onclick="handleSubAction('ordenar')">Ordenar ahora</button>
+                        <button class="chat-btn-sub" onclick="selectMenuOption(2, '💰 Ver Precios')">Ver Precios</button>
+                        <button class="chat-btn-sub" onclick="handleSubAction('volver')">Volver al menú principal</button>
+                    `;
+                    chatbotBox.appendChild(subActions);
+                } 
+                else if (optionId === 2) {
+                    appendBotMessage("Manejamos tres tamaños:<br>- **Chica**: $120 MXN<br>- **Mediana**: $180 MXN<br>- **Familiar**: $240 MXN<br><br>*Nota: Las especialidades tienen costo extra.*");
+                    const subActions = document.createElement('div');
+                    subActions.className = 'chat-sub-actions';
+                    subActions.innerHTML = `
+                        <button class="chat-btn-sub" onclick="selectMenuOption(1, '🍕 Ver Especialidades')">Ver Especialidades</button>
+                        <button class="chat-btn-sub" onclick="handleSubAction('volver')">Volver al menú principal</button>
+                    `;
+                    chatbotBox.appendChild(subActions);
+                } 
+                else if (optionId === 3) {
+                    appendBotMessage("¡Llevamos la pizza caliente! Contamos con envíos Ahorrador, Estándar y Prioritario (más veloz) directo a tu casa.");
+                    const subActions = document.createElement('div');
+                    subActions.className = 'chat-sub-actions';
+                    subActions.innerHTML = `
+                        <button class="chat-btn-sub" onclick="handleSubAction('menu_app')">Ver Menú</button>
+                        <button class="chat-btn-sub" onclick="handleSubAction('volver')">Volver al menú principal</button>
+                    `;
+                    chatbotBox.appendChild(subActions);
+                } 
+                else if (optionId === 4) {
+                    appendBotMessage("¡Te esperamos! Avenida Principal #123. Horario: Lunes a Domingo de 12:00 PM - 11:30 PM.");
+                    const subActions = document.createElement('div');
+                    subActions.className = 'chat-sub-actions';
+                    subActions.innerHTML = `
+                        <button class="chat-btn-sub" onclick="handleSubAction('volver')">Volver al menú principal</button>
+                    `;
+                    chatbotBox.appendChild(subActions);
+                }
+                chatbotBox.scrollTop = chatbotBox.scrollHeight;
+            }, 400);
+        }
+
+        function handleSubAction(action) {
+            clearLastOptions();
+            if (action === 'volver') {
+                appendUserSimulation("Volver al menú principal");
+                setTimeout(() => {
+                    appendBotMessage("¿En qué más te puedo ayudar? Elige una opción:");
+                    appendMainMenuOptions();
+                }, 300);
+            } else if (action === 'ordenar' || action === 'menu_app') {
+                toggleChatbotWindow();
+                changeScreen('menu');
+            }
+        }
+
+        function openDetails(item) {
+            document.getElementById('m-title').innerText = item.name;
+            document.getElementById('m-price').innerText = `$${item.price}.00`;
+            document.getElementById('m-ingredients').innerText = item.ing;
+            document.getElementById('m-btn').onclick = () => {
+                addToCart(item.name, item.price);
+                document.getElementById('details-modal').style.display = 'none';
+            };
+            document.getElementById('details-modal').style.display = 'flex';
+        }
+
+        function loadSearchScreen() {
+            const q = document.getElementById('search-input').value.trim();
+            const titleElement = document.getElementById('search-context-title');
+            const resContainer = document.getElementById('search-results');
+            resContainer.innerHTML = '';
+
+            if (q === '') {
+                titleElement.innerText = "⭐ Recomendadas por el Chef";
+                recommendedPizzas.forEach(item => {
+                    createSearchCard(item, resContainer);
+                });
+            } else {
+                titleElement.innerText = "🔍 Resultados Encontrados";
+                let pool = [];
+                // Une tanto pizzas como todas las categorías de bebidas para el buscador global
+                Object.keys(database).forEach(k => {
+                    pool = pool.concat(database[k]);
+                });
+
+                let filtered = pool.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.ing.toLowerCase().includes(q.toLowerCase()));
+                
+                if(filtered.length === 0) {
+                    resContainer.innerHTML = `<p style="color:var(--gray-text); text-align:center; padding:20px; width:100%;">No encontramos productos con ese término. ¡Prueba otra palabra!</p>`;
+                } else {
+                    filtered.forEach(item => {
+                        createSearchCard(item, resContainer);
+                    });
+                }
+            }
+        }
+
+        function createSearchCard(item, container) {
+            const card = document.createElement('div');
+            card.className = 'pizza-card';
+            card.onclick = () => openDetails(item);
+            card.innerHTML = `
+                <div class="food-img-wrapper"><img src="${item.img}" alt="${item.name}"></div>
+                <div class="pizza-info">
+                    <h3>${item.name}</h3>
+                    <p>${item.ing}</p>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                        <span class="price">$${item.price}.00</span>
+                        <button class="btn-add" onclick="event.stopPropagation(); addToCart('${item.name}', ${item.price})">Agregar</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        }
+
+        function triggerSearch() {
+            loadSearchScreen();
+        }
+
+        function changeScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav .nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`screen-${screen}`).classList.add('active');
+            if (document.getElementById(`n-${screen}`)) document.getElementById(`n-${screen}`).classList.add('active');
+            
+            document.getElementById('main-tabs-menu').style.display = (screen === 'menu') ? 'flex' : 'none';
+            
+            if(screen === 'cart') { buildCartView(); setDeliveryMode(deliveryMode); }
+            if(screen === 'search') { loadSearchScreen(); }
+            if (screen === 'tracking' && activeOrder) { displayTrackingContent(); }
+        }
+
+        // Carga Inicial del Menú
+        renderSubCategoriesBar();
+        renderMenu();
+    </script>
+</body>
+</html>
